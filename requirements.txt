@@ -1,0 +1,35 @@
+# Core dependencies
+torch>=2.0.0
+torchaudio>=2.0.0
+numpy>=1.24.0
+scipy>=1.10.0
+
+# Audio processing
+librosa>=0.10.0
+soundfile>=0.12.0
+
+# Training and evaluation
+tensorboard>=2.13.0
+tqdm>=4.65.0
+matplotlib>=3.7.0
+
+# Metrics
+pesq>=0.0.4
+pystoi>=0.3.3
+
+# Speaker encoder for SECS metric
+resemblyzer>=0.1.1
+
+# Configuration management
+pyyaml>=6.0
+omegaconf>=2.3.0
+
+# Utilities
+pillow>=9.5.0
+scikit-learn>=1.3.0
+
+# Optional: for development
+pytest>=7.4.0
+black>=23.3.0
+flake8>=6.0.0
+isort>=5.12.0

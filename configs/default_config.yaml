@@ -1,0 +1,109 @@
+# Training configuration
+training:
+  batch_size: 32
+  num_epochs: 500
+  learning_rate: 2.0e-5
+  early_stopping_patience: 50
+  gradient_clip_val: 1.0
+  num_workers: 4
+
+  # Loss weights
+  lambda_e: 1.0 # Embedding loss weight
+  lambda_adv: 0.01 # Adversarial loss weight
+  lambda_w: 0.01 # Watermark extraction loss weight
+
+# Model architecture
+model:
+  # Watermark configuration
+  watermark_length: 10 # Number of bits
+
+  # STFT parameters
+  stft:
+    filter_length: 1024
+    hop_length: 256
+    win_length: 1024
+    window: "hann"
+
+  # Encoder/Decoder dimensions
+  carrier_encoder:
+    in_channels: 1
+    hidden_channels: 64
+    num_layers: 6
+
+  watermark_encoder:
+    input_dim: 10 # watermark_length
+    hidden_dim: 513
+
+  watermark_embedder:
+    in_channels: 66 # carrier (64) + skip (1) + watermark (1)
+    hidden_channels: 64
+    num_layers: 4
+
+  watermark_extractor:
+    in_channels: 1
+    hidden_channels: 64
+    num_layers: 6
+
+  watermark_decoder:
+    input_dim: 513
+    output_dim: 1 # Per bit
+
+  discriminator:
+    in_channels: 1
+    hidden_channels: [16, 32, 64]
+    output_dim: 1
+
+# Audio processing
+audio:
+  sample_rate: 22050
+  audio_length: 10 # seconds (flexible during inference)
+  min_length: 1.0 # minimum audio length in seconds
+  max_length: 10.0 # maximum audio length in seconds
+
+# Dataset
+dataset:
+  train_path: "data/LibriSpeech/train-clean-100"
+  test_path: "data/LibriSpeech/test-clean"
+  cache_dir: "data/cache"
+
+# Optimizer
+optimizer:
+  type: "Adam"
+  betas: [0.9, 0.98]
+  eps: 1.0e-9
+  weight_decay: 0.0
+
+# Learning rate scheduler
+scheduler:
+  type: "StepLR"
+  step_size: 100
+  gamma: 0.95
+
+# Distortion layer (for training only)
+distortion:
+  enabled: true
+  normalization: true
+  mel_transform: true
+  griffin_lim_iters: 32
+  n_mels: 80
+  fmin: 0
+  fmax: 8000
+
+# Logging and checkpointing
+logging:
+  log_dir: "logs"
+  tensorboard_dir: "logs/tensorboard"
+  checkpoint_dir: "checkpoints"
+  save_every: 10 # epochs
+  log_every: 100 # steps
+
+# Evaluation
+evaluation:
+  metrics: ["SNR", "PESQ", "SECS", "ACC"]
+  threshold: 0.9 # For watermark detection
+  batch_size: 16
+
+# Inference
+inference:
+  device: "cuda" # or "cpu"
+  checkpoint_path: "checkpoints/best_model.pt"
